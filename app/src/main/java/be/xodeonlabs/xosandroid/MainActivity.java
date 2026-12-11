@@ -16,6 +16,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.DocumentsContract;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -298,15 +300,32 @@ public final class MainActivity extends Activity {
         addDesktopApp(apps, "📝", "Notes", () -> { closeStart(); openNotes(); });
         addDesktopApp(apps, "🎨", "Settings", () -> { closeStart(); openSettings(); });
         addDesktopApp(apps, "▦", "Apps", () -> { closeStart(); openApps(); });
-        Button exit = button("Exit XOS");
-        exit.setOnClickListener(v -> finish());
-        content.addView(exit);
+        addDesktopApp(apps, "🌐", "Browser", () -> { closeStart(); openBrowser(); });
+        addDesktopApp(apps, "ⓘ", "About", () -> { closeStart(); openAbout(); });
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
+                String query = value.toString().trim().toLowerCase(Locale.ROOT);
+                for (int i = 0; i < apps.getChildCount(); i++) {
+                    View app = apps.getChildAt(i);
+                    CharSequence description = app.getContentDescription();
+                    app.setVisibility(query.isEmpty() || (description != null && description.toString().toLowerCase(Locale.ROOT).contains(query)) ? View.VISIBLE : View.GONE);
+                }
+            }
+            @Override public void afterTextChanged(Editable value) { }
+        });
         panel.addView(content);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         lp.setMargins(dp(12), dp(12), dp(12), dp(86));
         root.addView(panel, lp);
         panel.setTag("start-panel");
-        search.setOnEditorActionListener((v, action, event) -> { closeStart(); openApps(); return true; });
+        search.setOnEditorActionListener((v, action, event) -> {
+            for (int i = 0; i < apps.getChildCount(); i++) {
+                View app = apps.getChildAt(i);
+                if (app.getVisibility() == View.VISIBLE) { app.performClick(); return true; }
+            }
+            return true;
+        });
     }
 
     private void closeStart() {
@@ -403,7 +422,9 @@ public final class MainActivity extends Activity {
 
     private void openNotes() {
         LinearLayout body = verticalContent();
-        body.addView(text("Notes are stored inside the XOS Android app profile on this phone.", 13, 0xFFB7CBD7, false));
+        body.addView(text(selectedFolderUri == null
+                ? "Notes are stored privately on this phone. Choose a folder in Files to save a portable XOS-Notes.txt instead."
+                : "Notes are saved as XOS-Notes.txt in the folder you connected in Files.", 13, 0xFFB7CBD7, false));
         EditText note = new EditText(this);
         note.setGravity(Gravity.TOP | Gravity.START);
         note.setHint("Write a note…");
@@ -548,7 +569,7 @@ public final class MainActivity extends Activity {
 
     private void openAbout() {
         LinearLayout body = verticalContent();
-        body.addView(text("XOS Android 0.1.0", 22, Color.WHITE, true));
+        body.addView(text("XOS Android 0.1.1", 22, Color.WHITE, true));
         body.addView(text("A touch-first portable workspace shell for Android 13 and newer. Use the phone touchscreen, or connect a mouse and keyboard. XOS uses Android's document picker for shared folders and keeps Notes in the app's private storage.", 15, 0xFFD8E5ED, false));
         body.addView(text("This is an early development build. It does not run Windows .exe applications or replace Android.", 13, 0xFFFFD18B, false));
         showWindow("About XOS", body);
@@ -614,17 +635,18 @@ public final class MainActivity extends Activity {
 
     private void attachDrag(View handle, View target) {
         final float[] down = new float[2];
-        final int[] start = new int[2];
+        final int[] origin = new int[2];
         handle.setOnTouchListener((v, event) -> {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) target.getLayoutParams();
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                down[0] = event.getRawX(); down[1] = event.getRawY(); start[0] = lp.leftMargin; start[1] = lp.topMargin;
+                down[0] = event.getRawX(); down[1] = event.getRawY();
+                origin[0] = (int) target.getX(); origin[1] = (int) target.getY();
                 return true;
             }
             if (event.getAction() == MotionEvent.ACTION_MOVE) {
                 lp.gravity = Gravity.TOP | Gravity.START;
-                lp.leftMargin = clamp(start[0] + (int)(event.getRawX() - down[0]), 0, root.getWidth() - target.getWidth());
-                lp.topMargin = clamp(start[1] + (int)(event.getRawY() - down[1]), 0, root.getHeight() - dp(50));
+                lp.leftMargin = clamp(origin[0] + (int)(event.getRawX() - down[0]), 0, root.getWidth() - target.getWidth());
+                lp.topMargin = clamp(origin[1] + (int)(event.getRawY() - down[1]), 0, root.getHeight() - dp(50));
                 target.setLayoutParams(lp);
                 return true;
             }
@@ -635,16 +657,24 @@ public final class MainActivity extends Activity {
     private void attachResize(View handle, View target) {
         final float[] down = new float[2];
         final int[] size = new int[2];
+        final int[] origin = new int[2];
         handle.setOnTouchListener((v, event) -> {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) target.getLayoutParams();
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
                 down[0] = event.getRawX(); down[1] = event.getRawY(); size[0] = target.getWidth(); size[1] = target.getHeight();
+                origin[0] = (int) target.getX(); origin[1] = (int) target.getY();
                 return true;
             }
             if (event.getAction() == MotionEvent.ACTION_MOVE) {
-                lp.width = clamp(size[0] + (int)(event.getRawX() - down[0]), dp(280), root.getWidth());
-                lp.height = clamp(size[1] + (int)(event.getRawY() - down[1]), dp(300), root.getHeight());
-                lp.gravity = Gravity.CENTER;
+                lp.gravity = Gravity.TOP | Gravity.START;
+                lp.leftMargin = origin[0];
+                lp.topMargin = origin[1];
+                int availableWidth = Math.max(1, root.getWidth() - origin[0]);
+                int availableHeight = Math.max(1, root.getHeight() - origin[1]);
+                int minWidth = Math.min(dp(280), availableWidth);
+                int minHeight = Math.min(dp(300), availableHeight);
+                lp.width = clamp(size[0] + (int)(event.getRawX() - down[0]), minWidth, availableWidth);
+                lp.height = clamp(size[1] + (int)(event.getRawY() - down[1]), minHeight, availableHeight);
                 target.setLayoutParams(lp);
                 return true;
             }

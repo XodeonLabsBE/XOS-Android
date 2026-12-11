@@ -19,7 +19,7 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`. Android signs debug builds 
 ## Release layout
 
 - `XOS-Release` — published current release, with exactly one APK asset.
-- `XOS-OLD` — published archive for previous Android APKs. Keep the current APK off this release.
+- `XOS-OLD` — published archive for previous Android APKs. Keep the current APK off this release; move each superseded APK here.
 
 Every release must have a matching source commit on `main`. Update the app version in `app/build.gradle`, build the APK from that source, push the source to `main`, and attach the resulting APK to `XOS-Release`. When superseded, move the older APK into `XOS-OLD`.
 

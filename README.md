@@ -10,6 +10,8 @@ Download the single APK from the [XOS-Release page](https://github.com/XodeonLab
 
 XOS Android is an early development build distributed for direct installation. It is not on Google Play and is not a Windows emulator or a replacement for Android.
 
+XOS Android is free to download and use. There are no paid features or subscription requirements.
+
 ## Controls
 
 - **Touch:** tap apps and dock buttons; drag an app window by its title bar; drag its lower handle to resize it.

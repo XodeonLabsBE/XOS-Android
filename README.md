@@ -38,7 +38,8 @@ The installable development APK is written to `app/build/outputs/apk/debug/app-d
 - [User guide](USER_GUIDE.md)
 - [Build and release notes](BUILD.md)
 - [Architecture](ARCHITECTURE.md)
-- [GitHub Wiki](https://github.com/XodeonLabsBE/XOS-Android/wiki)
+- [GitHub Wiki](https://github.com/XodeonLabsBE/XOS-Android/wiki) (the repository wiki must be enabled in GitHub settings before pages can be published there)
+- [Wiki pages in this source checkout](docs/wiki/Home.md)
 
 ## README screenshots to add
 

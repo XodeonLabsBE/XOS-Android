@@ -96,7 +96,7 @@ public final class MainActivity extends Activity {
             return insets;
         });
         root.requestApplyInsets();
-        setImmersive(prefs.getBoolean(KEY_IMMERSIVE, false));
+        setXosImmersive(prefs.getBoolean(KEY_IMMERSIVE, false));
         handler.post(clockTick);
     }
 
@@ -485,7 +485,7 @@ public final class MainActivity extends Activity {
         addToggle(body, "Dock at top edge", KEY_DOCK_TOP, false, this::populateDock);
         addToggle(body, "Show dock labels", KEY_DOCK_LABELS, true, this::populateDock);
         addToggle(body, "Magnify dock icons for a mouse", KEY_MAGNIFY, true, () -> { });
-        addToggle(body, "Use full screen (F11 toggles)", KEY_IMMERSIVE, false, () -> { setImmersive(prefs.getBoolean(KEY_IMMERSIVE, false)); });
+        addToggle(body, "Use full screen (F11 toggles)", KEY_IMMERSIVE, false, () -> { setXosImmersive(prefs.getBoolean(KEY_IMMERSIVE, false)); });
         body.addView(text("Touch, mouse hover, click-and-drag, Escape, and F11 are supported. Android's folder picker controls which shared files XOS can access.", 13, 0xFFB7CBD7, false));
         showWindow("Personalization", body);
     }
@@ -783,7 +783,7 @@ public final class MainActivity extends Activity {
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
-    private void setImmersive(boolean enabled) {
+    private void setXosImmersive(boolean enabled) {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController controller = getWindow().getInsetsController();
             if (controller == null) return;
@@ -804,7 +804,7 @@ public final class MainActivity extends Activity {
             if (key == KeyEvent.KEYCODE_ESCAPE) {
                 if (startVisible) { closeStart(); return true; }
                 if (!openWindows.isEmpty()) { closeWindow(openWindows.get(openWindows.size() - 1)); return true; }
-                if (prefs.getBoolean(KEY_IMMERSIVE, false)) { prefs.edit().putBoolean(KEY_IMMERSIVE, false).apply(); setImmersive(false); return true; }
+                if (prefs.getBoolean(KEY_IMMERSIVE, false)) { prefs.edit().putBoolean(KEY_IMMERSIVE, false).apply(); setXosImmersive(false); return true; }
             }
             if (ctrlAlt && key == KeyEvent.KEYCODE_S) { toggleStart(); return true; }
             if (ctrlAlt && key == KeyEvent.KEYCODE_E) { openFiles(); return true; }
@@ -817,13 +817,13 @@ public final class MainActivity extends Activity {
     private void toggleImmersive() {
         boolean next = !prefs.getBoolean(KEY_IMMERSIVE, false);
         prefs.edit().putBoolean(KEY_IMMERSIVE, next).apply();
-        setImmersive(next);
+        setXosImmersive(next);
     }
 
     @Override public void onBackPressed() {
         if (startVisible) { closeStart(); return; }
         if (!openWindows.isEmpty()) { closeWindow(openWindows.get(openWindows.size() - 1)); return; }
-        if (prefs.getBoolean(KEY_IMMERSIVE, false)) { prefs.edit().putBoolean(KEY_IMMERSIVE, false).apply(); setImmersive(false); return; }
+        if (prefs.getBoolean(KEY_IMMERSIVE, false)) { prefs.edit().putBoolean(KEY_IMMERSIVE, false).apply(); setXosImmersive(false); return; }
         super.onBackPressed();
     }
 }

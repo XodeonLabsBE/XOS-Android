@@ -1,6 +1,6 @@
 # XOS Android Wiki
 
-XOS Android is a free, open-source, touch-first workspace shell for Android 13 and newer. It is not a Windows emulator.
+XOS Android is a free-to-use, touch-first workspace shell for Android 13 and newer. Its source is published in the public repository. It is not a Windows emulator.
 
 ## Pages
 

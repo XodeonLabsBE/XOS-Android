@@ -1,6 +1,6 @@
 # Build from source
 
-XOS Android is free and open source. To build the installable development APK locally, use JDK 17+, Android SDK Platform 35, and the Gradle wrapper in the repository.
+XOS Android is free to download and use. Its source is published in the public repository. To build the installable development APK locally, use JDK 17+, Android SDK Platform 35, and the Gradle wrapper in the repository.
 
 ```powershell
 ./gradlew.bat assembleDebug
